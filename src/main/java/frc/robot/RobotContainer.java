@@ -9,7 +9,6 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.Constants.OperatorConstants;
 import frc.robot.commands.IntakeBall;
 import frc.robot.commands.ShootSequence;
-import frc.robot.commands.ShooterJiggle;
 import frc.robot.commands.StowIntake;
 import frc.robot.subsystems.HoodSubsystem;
 import frc.robot.subsystems.IntakeSubsystem;
@@ -17,11 +16,12 @@ import frc.robot.subsystems.ShooterSubsystem;
 
 public class RobotContainer {
 
-  private final IntakeSubsystem m_intakeSubsystem = new IntakeSubsystem();
-
-  private final HoodSubsystem m_hoodSubsystem = new HoodSubsystem();
-
-  private final ShooterSubsystem m_shooterSubsystem = new ShooterSubsystem();
+  // Inside RobotContainer.java
+  private final RobotConfig m_config = RobotConfig.load();
+  
+  // When you create your subsystems:
+  private final ShooterSubsystem m_shooter = new ShooterSubsystem(m_config);
+  private final IntakeSubsystem m_intake = new IntakeSubsystem(m_config);
 
   private final CommandXboxController m_driverController = new CommandXboxController(OperatorConstants.kDriverControllerPort);
   private final CommandXboxController m_operatorController = new CommandXboxController(OperatorConstants.kOperatorControllerPort);

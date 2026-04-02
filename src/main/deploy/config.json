@@ -1,0 +1,7 @@
+{
+  "shooterP": 0.12,
+  "shooterFF": 0.000175,
+  "intakeArmStowSpeed": -0.25,
+  "hoodMinPos": 0.05,
+  "hoodMaxPos": 0.80
+}

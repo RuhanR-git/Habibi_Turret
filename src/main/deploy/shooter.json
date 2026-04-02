@@ -1,17 +1,9 @@
 {
-    "shooterMotorLeftID": 51,
-    "shooterMotorRightID": 52,
-    "shooterMotorMidID": 53,
-    "shooterCurrentLimit": 35,
-    "indexerMotorID": 54,
-    "feederMotorID": 55,
-    "spinUpSeconds": 2.0,
-    "actuatorLeftServo": 8,
-    "actuatorRightServo": 9,
-    "actuatorVelocityTolerance": 100.0,
-    "shooterP": 0.1,
-    "shooterI": 0.01,
-    "shooterD": 0.05,
-    "shooterSpeedMinOutput": 0.1,
-    "shooterSpeedMaxOutput": 1
+  "intakeArmMotorID": 10,
+  "intakeWheelsMotorID": 11,
+  "intakeArmDeploySpeed": 0.4,
+  "intakeArmStowSpeed": -0.3,
+  "intakeWheelsIntakeSpeed": 0.8,
+  "intakeWheelsOuttakeSpeed": -0.5,
+  "actuatorServoChannel": 0
 }

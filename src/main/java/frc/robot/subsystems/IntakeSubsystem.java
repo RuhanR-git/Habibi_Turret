@@ -2,62 +2,56 @@ package frc.robot.subsystems;
 
 import java.io.File;
 import java.io.IOException;
-
-import com.ctre.phoenix6.configs.TalonFXConfiguration;
-import com.ctre.phoenix6.hardware.TalonFX;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
-import com.revrobotics.spark.config.SparkBaseConfig;
-import com.revrobotics.spark.config.SparkMaxConfig;
-
+import com.revrobotics.spark.SparkLowLevel.MotorType;
 import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.ShooterConfig;
 
 public class IntakeSubsystem extends SubsystemBase {
-  @SuppressWarnings("FieldMayBeFinal")
-  private IntakeConfig intakeConfig;
-  private final TalonFX rollerMotor;
-  private final SparkMax armMotor;
+    private final SparkMax m_armMotor;
+    private final SparkMax m_wheelMotor;
+    private ShooterConfig m_config;
 
-  public IntakeSubsystem() {
-    File directory = new File(Filesystem.getDeployDirectory(), "intake.json");
+    public IntakeSubsystem() {
+        // 1. Load the JSON configuration
+        File file = new File(Filesystem.getDeployDirectory(), "shooter.json");
         try {
-            intakeConfig = new ObjectMapper().readValue(directory, IntakeConfig.class);
+            m_config = new ObjectMapper().readValue(file, ShooterConfig.class);
         } catch (IOException e) {
+            // Fallback to avoid a crash, or throw a runtime error
+            System.err.println("COULD NOT LOAD JSON! Check src/main/deploy/shooter.json");
             throw new RuntimeException(e);
         }
 
-    // Initialize Motors (Crucial step: you must instantiate them before configuring)
-    rollerMotor = new TalonFX(intakeConfig.intakeWheelsID);
-    armMotor = new SparkMax(intakeConfig.intakeArmID, MotorType.kBrushless);
+        // 2. Initialize motors using IDs from the JSON
+        m_armMotor = new SparkMax(m_config.intakeArmMotorID, MotorType.kBrushless);
+        m_wheelMotor = new SparkMax(m_config.intakeWheelsMotorID, MotorType.kBrushless);
+    }
 
-    // Configure Roller (Kraken)
-    TalonFXConfiguration rollerConfig = new TalonFXConfiguration();
-    rollerConfig.CurrentLimits.StatorCurrentLimit = intakeConfig.intakeWheelsCurrentLimit;
-    rollerMotor.getConfigurator().apply(rollerConfig);
+    public void deploy() {
+        // Uses the deploy speed from the JSON
+        m_armMotor.set(m_config.intakeArmDeploySpeed);
+    }
 
-    // Configure Arm (NEO)
-    SparkMaxConfig armConfig = new SparkMaxConfig();
-    armConfig.smartCurrentLimit(intakeConfig.intakeArmCurrentLimit);
-    armConfig.softLimit.forwardSoftLimit(intakeConfig.intakeArmForwardLimit).forwardSoftLimitEnabled(true);
-    armConfig.softLimit.reverseSoftLimit(intakeConfig.intakeArmReverseLimit).reverseSoftLimitEnabled(true);
-    armConfig.idleMode(SparkBaseConfig.IdleMode.kBrake);
-    armConfig.apply(armConfig);
-  }
+    public void stow() {
+        // Uses the stow speed from the JSON
+        m_armMotor.set(m_config.intakeArmStowSpeed);
+    }
 
-  public void runIntakeWheels(double speed) 
-  {
-    rollerMotor.set(speed); 
-  }
+    public void runWheels(boolean reverse) {
+        double speed = reverse ? m_config.intakeWheelsOuttakeSpeed : m_config.intakeWheelsIntakeSpeed;
+        m_wheelMotor.set(speed);
+    }
 
-  public IntakeConfig getConfig() 
-  {
-    return intakeConfig;
-  }
+    public void stop() {
+        m_armMotor.stopMotor();
+        m_wheelMotor.stopMotor();
+    }
 
-  public void moveIntakeArm(double speed) 
-  { 
-    armMotor.set(speed); 
-  }
+    // This allows your commands to access the config if needed
+    public ShooterConfig getConfig() {
+        return m_config;
+    }
 }
